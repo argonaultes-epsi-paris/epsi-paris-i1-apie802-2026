@@ -7,11 +7,27 @@ app = Flask(__name__)
 # at startup, creates 10 newsletters, title template: title + id
 # for each newsletter, creates 3 news
 # news have title, id and content
+newsletters = []
 
+for newsletter_id in range(2):
+    newsletter = {
+        "newsletter_id": newsletter_id,
+        "newsletter_title": f"Title {newsletter_id}",
+        "news": []
+    }
+    for news_id in range(3):
+        news = {
+            "news_id": news_id,
+            "news_title": f"News Title {news_id}",
+            "news_content": f"Content of news {news_id}"
+        }
+        newsletter["news"].append(news)
+    newsletters.append(newsletter)
 
+print(newsletters)
 
 # expected route: GET /newsletters
-# expected route: GET /newsletters/<newsletter_id>
+# expected route: GET /newsletters/<int:newsletter_id>
 # expected route: GET /newsletters/<newsletter_id>/news
 
 @app.get('/')
@@ -27,16 +43,11 @@ def index():
     }
     
 @app.get('/newsletters')
-def newsletters():
-    return {
-        "newsletters": [
-            {
-                "title": ...,
-                "resources": {
-                    "uri": "...",
-                    "url": "...",
-                    "method": "..."
-                }
-            }
-        ]
-    }
+def get_newsletters():
+    return newsletters
+
+@app.get('/newsletters/<int:newsletter_id>')
+def get_newsletters_with_id(newsletter_id):
+    return list(filter(
+        lambda newsletter: newsletter["newsletter_id"] == newsletter_id,
+        newsletters))
