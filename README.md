@@ -28,3 +28,8 @@ Cette commande déclenche 3 actions
 2. création du fichier `uv.lock`
 3. création de l'environnement virtuel `.venv` à la racine du dossier
 
+Démarrer en mode debug l'application Flask
+
+```bash
+uv run flask --app main run --debug
+```
