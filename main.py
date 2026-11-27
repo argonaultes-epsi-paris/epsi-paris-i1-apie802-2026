@@ -57,9 +57,19 @@ def index():
                 "uri": "newsletters",
                 "url": "/newsletters",
                 "method": "GET"
+            },
+            {
+                "uri": "newsletters",
+                "url": "/newsletters",
+                "method": "DELETE"                
             }
         ]
     }
+    
+@app.delete('/newsletters')
+def delete_newsletters():
+    newsletters.clear()
+    return {}
     
 @app.get('/newsletters')
 def get_newsletters():
@@ -102,5 +112,4 @@ def get_newsletters_with_id(newsletter_id):
     return build_newsletter_json(newsletter)
     # return list(filter(lambda: newsletter : newsletter["newsletter_id"] == newsletter_id, newsletters))
     
-#TODO: implements delete all newsletters
 #TODO: implements delete one newsletter thanks to the id
