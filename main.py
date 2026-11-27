@@ -4,7 +4,7 @@ app = Flask(__name__)
 
 # list of newsletters to init
 # each newsletter has a title, an id and a list of news
-# at startup, creates 10 newsletters, title template: title + id
+# at startup, creates 2 newsletters, title template: title + id
 # for each newsletter, creates 3 news
 # news have title, id and content
 newsletters = []
@@ -46,8 +46,23 @@ def index():
 def get_newsletters():
     return newsletters
 
+
+# lambda newsletter: newsletter["newsletter_id"] == newsletter_id
+# Option 2
+def filter_newsletter(newsletter, newsletter_id):
+    # use another function
+    return newsletter["newsletter_id"] == newsletter_id
+
+# Option 3
+# index et opérateur []
+
+# Option 4 with for and if
+
 @app.get('/newsletters/<int:newsletter_id>')
 def get_newsletters_with_id(newsletter_id):
-    return list(filter(
-        lambda newsletter: newsletter["newsletter_id"] == newsletter_id,
-        newsletters))
+    return list(
+                filter(
+                    filter_newsletter,
+                    newsletters
+                )
+            )
