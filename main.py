@@ -52,6 +52,12 @@ def get_newsletters():
             "newsletter_title": newsletter["newsletter_title"],
             "news": "TODO how to get news"
         })
+    
+    # newsletters_response = list(map(lambda newsletter : {
+    #         "newsletter_id": newsletter["newsletter_id"],
+    #         "newsletter_title": newsletter["newsletter_title"],
+    #         "news": "TODO how to get news"
+    #     }, newsletters))
     #TODO: includes resource to call to get list of news, add if required new endpoint
     #TODO: includes call to get only newsletter
     return newsletters_response
