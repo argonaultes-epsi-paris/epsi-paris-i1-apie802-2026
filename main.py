@@ -50,6 +50,7 @@ def build_newsletter_json(newsletter):
 
 @app.get('/')
 def index():
+    #TODO: update the list of resources with delete, see https://flask.palletsprojects.com/en/stable/quickstart/#context-locals
     return {
         "resources": [
             {
@@ -71,6 +72,7 @@ def get_newsletters():
     #         "newsletter_title": newsletter["newsletter_title"],
     #         "news": "TODO how to get news"
     #     }, newsletters))
+    #TODO: includes method to clear the list of newsletters
     return newsletters_response
 
 @app.get('/newsletters/<int:newsletter_id>/news')
@@ -92,9 +94,13 @@ def build_filter_newsletter(newsletter_id):
 
 @app.get('/newsletters/<int:newsletter_id>')
 def get_newsletters_with_id(newsletter_id):
+    #TODO: how to delete a newsletter given the id
     newsletter = next(filter(
                     build_filter_newsletter(newsletter_id),
                     newsletters
                 ))
     return build_newsletter_json(newsletter)
     # return list(filter(lambda: newsletter : newsletter["newsletter_id"] == newsletter_id, newsletters))
+    
+#TODO: implements delete all newsletters
+#TODO: implements delete one newsletter thanks to the id
