@@ -9,13 +9,13 @@ app = Flask(__name__)
 # news have title, id and content
 newsletters = []
 
-for newsletter_id in range(2):
+for newsletter_id in range(100):
     newsletter = {
         "newsletter_id": newsletter_id,
         "newsletter_title": f"Title {newsletter_id}",
         "news": []
     }
-    for news_id in range(3):
+    for news_id in range(10):
         news = {
             "news_id": news_id,
             "news_title": f"News Title {news_id}",
@@ -78,10 +78,14 @@ def index():
 def delete_newsletters():
     newsletters.clear()
     return {}
-    
+
+#TODO: Split the list into several (10 items in each) parts and returns by default the first split
+#TODO: Give a way to select the part to return into query parameter
+#TODO: /newsletter?page=10 (cf https://flask.palletsprojects.com/en/stable/quickstart/#the-request-object)
 @app.get('/newsletters')
 def get_newsletters():
     newsletters_response = []
+#    newsletters[start_index:end_index]
     for newsletter in newsletters:
         newsletters_response.append(build_newsletter_json(newsletter))
     
@@ -125,8 +129,7 @@ def delete_newsletters_with_id(newsletter_id):
     newsletter = next(filter(
                 build_filter_newsletter(newsletter_id),
                 newsletters
-            ))
-    newsletters.remove(newsletter)
+                ), None)
+    if newsletter:
+        newsletters.remove(newsletter)
     return {}
-
-#TODO: implements delete one newsletter thanks to the id
