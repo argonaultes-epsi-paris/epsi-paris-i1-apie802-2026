@@ -9,7 +9,7 @@ app = Flask(__name__)
 # news have title, id and content
 newsletters = []
 
-for newsletter_id in range(100):
+for newsletter_id in range(200):
     newsletter = {
         "newsletter_id": newsletter_id,
         "newsletter_title": f"Title {newsletter_id}",
@@ -86,10 +86,10 @@ def delete_newsletters():
 def get_newsletters():
     newsletters_response = []
 #    newsletters[start_index:end_index]
-    page_requested = request.args.get('page', 1)
-    newsletters_per_page = 10
-    start_index = 0 #TODO: depends on page_requested
-    end_index = 10 #TODO: depends on page_requested
+    page_requested = int(request.args.get('page', 1))
+    newsletters_per_page = int(request.args.get('page_size', 10))
+    start_index = (page_requested - 1) * newsletters_per_page #TODO: depends on page_requested
+    end_index = start_index + newsletters_per_page #TODO: depends on page_requested
     for newsletter in newsletters[start_index:end_index]:
         newsletters_response.append(build_newsletter_json(newsletter))
     
@@ -98,17 +98,19 @@ def get_newsletters():
     #         "newsletter_title": newsletter["newsletter_title"],
     #         "news": "TODO how to get news"
     #     }, newsletters))
+    #TODO: calculates max number of pages
+    #TODO: includes the page size supplied
     return {
             "newsletters": newsletters_response,
             "resources": [
                 {
                     "uri": page_requested,
-                    "url": f"/newsletters?page={page_requested}",
+                    "url": f"/newsletters?page={page_requested}&page_size={newsletters_per_page}",
                     "method": "GET"
                 },
                 {
                     "uri": page_requested + 1,
-                    "url": f"/newsletters?page={page_requested + 1}",
+                    "url": f"/newsletters?page={page_requested + 1}&page_size={newsletters_per_page}",
                     "method": "GET"
                 }                
             ]
