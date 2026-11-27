@@ -44,6 +44,8 @@ def index():
     
 @app.get('/newsletters')
 def get_newsletters():
+    #TODO: returns only newsletter primitive properties (newsletter_id, newsletter_title)
+    #TODO: includes resource to call to get list of news, add if required new endpoint
     return newsletters
 
 
@@ -58,10 +60,10 @@ def build_filter_newsletter(newsletter_id):
 
 @app.get('/newsletters/<int:newsletter_id>')
 def get_newsletters_with_id(newsletter_id):
-    return list(
-                filter(
+    #TODO: returns only newsletter primitive properties (newsletter_id, newsletter_title)
+    #TODO: includes resource to call to get list of news, add if required new endpoint    
+    return next(filter(
                     build_filter_newsletter(newsletter_id),
                     newsletters
-                )
-            )
+                ))
     # return list(filter(lambda: newsletter : newsletter["newsletter_id"] == newsletter_id, newsletters))
