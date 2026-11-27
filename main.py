@@ -49,20 +49,19 @@ def get_newsletters():
 
 # lambda newsletter: newsletter["newsletter_id"] == newsletter_id
 # Option 2
-def filter_newsletter(newsletter, newsletter_id):
-    # use another function
-    return newsletter["newsletter_id"] == newsletter_id
+def build_filter_newsletter(newsletter_id):
+    def filter_newsletter(newsletter):
+        return newsletter["newsletter_id"] == newsletter_id
+    return filter_newsletter
 
-# Option 3
-# index et opérateur []
-
-# Option 4 with for and if
+# Option 3 with for and if
 
 @app.get('/newsletters/<int:newsletter_id>')
 def get_newsletters_with_id(newsletter_id):
     return list(
                 filter(
-                    filter_newsletter,
+                    build_filter_newsletter(newsletter_id),
                     newsletters
                 )
             )
+    # return list(filter(lambda: newsletter : newsletter["newsletter_id"] == newsletter_id, newsletters))
