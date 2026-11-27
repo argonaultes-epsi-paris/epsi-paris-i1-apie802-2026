@@ -27,8 +27,9 @@ for newsletter_id in range(2):
 print(newsletters)
 
 def build_newsletter_json(newsletter):
+    newsletter_id = newsletter["newsletter_id"]
     return {
-            "newsletter_id": newsletter["newsletter_id"],
+            "newsletter_id": newsletter_id,
             "newsletter_title": newsletter["newsletter_title"],
             "news": {
                 "resources": {
@@ -37,11 +38,18 @@ def build_newsletter_json(newsletter):
                     "method": "GET"
                 }
             },
-            "resources": {
-                "uri": f"{newsletter_id}",
-                "url": f"/newsletters/{newsletter_id}",
-                "method": "GET"
-            }
+            "resources": [
+                {
+                    "uri": f"{newsletter_id}",
+                    "url": f"/newsletters/{newsletter_id}",
+                    "method": "GET"
+                },
+                {
+                    "uri": f"{newsletter_id}",
+                    "url": f"/newsletters/{newsletter_id}",
+                    "method": "DELETE"
+                }
+            ]
         }
 
 # expected route: GET /newsletters
@@ -111,5 +119,14 @@ def get_newsletters_with_id(newsletter_id):
                 ))
     return build_newsletter_json(newsletter)
     # return list(filter(lambda: newsletter : newsletter["newsletter_id"] == newsletter_id, newsletters))
-    
+
+@app.delete('/newsletters/<int:newsletter_id>')
+def delete_newsletters_with_id(newsletter_id):
+    newsletter = next(filter(
+                build_filter_newsletter(newsletter_id),
+                newsletters
+            ))
+    newsletters.remove(newsletter)
+    return {}
+
 #TODO: implements delete one newsletter thanks to the id
