@@ -70,6 +70,14 @@ def get_newsletters():
     #     }, newsletters))
     return newsletters_response
 
+@app.get('/newsletters/<int:newsletter_id>/news')
+def get_news_from_newsletter(newsletter_id):
+    newsletter = next(filter(
+                    build_filter_newsletter(newsletter_id),
+                    newsletters
+                ))
+    #TODO: includes resources callable in news
+    return newsletter["news"]    
 
 # lambda newsletter: newsletter["newsletter_id"] == newsletter_id
 # Option 2
