@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, request
 
 app = Flask(__name__)
 
@@ -86,7 +86,11 @@ def delete_newsletters():
 def get_newsletters():
     newsletters_response = []
 #    newsletters[start_index:end_index]
-    for newsletter in newsletters:
+    page_requested = request.args.get('page', 1)
+    newsletters_per_page = 10
+    start_index = 0 #TODO: depends on page_requested
+    end_index = 10 #TODO: depends on page_requested
+    for newsletter in newsletters[start_index:end_index]:
         newsletters_response.append(build_newsletter_json(newsletter))
     
     # newsletters_response = list(map(lambda newsletter : {
@@ -94,8 +98,21 @@ def get_newsletters():
     #         "newsletter_title": newsletter["newsletter_title"],
     #         "news": "TODO how to get news"
     #     }, newsletters))
-    #TODO: includes method to clear the list of newsletters
-    return newsletters_response
+    return {
+            "newsletters": newsletters_response,
+            "resources": [
+                {
+                    "uri": page_requested,
+                    "url": f"/newsletters?page={page_requested}",
+                    "method": "GET"
+                },
+                {
+                    "uri": page_requested + 1,
+                    "url": f"/newsletters?page={page_requested + 1}",
+                    "method": "GET"
+                }                
+            ]
+        }
 
 @app.get('/newsletters/<int:newsletter_id>/news')
 def get_news_from_newsletter(newsletter_id):
