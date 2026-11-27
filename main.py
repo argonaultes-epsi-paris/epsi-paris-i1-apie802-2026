@@ -26,6 +26,24 @@ for newsletter_id in range(2):
 
 print(newsletters)
 
+def build_newsletter_json(newsletter):
+    return {
+            "newsletter_id": newsletter["newsletter_id"],
+            "newsletter_title": newsletter["newsletter_title"],
+            "news": {
+                "resources": {
+                    "uri": "news",
+                    "url": f"/newsletters/{newsletter_id}/news",
+                    "method": "GET"
+                }
+            },
+            "resources": {
+                "uri": f"{newsletter_id}",
+                "url": f"/newsletters/{newsletter_id}",
+                "method": "GET"
+            }
+        }
+
 # expected route: GET /newsletters
 # expected route: GET /newsletters/<int:newsletter_id>
 # expected route: GET /newsletters/<newsletter_id>/news
@@ -46,22 +64,7 @@ def index():
 def get_newsletters():
     newsletters_response = []
     for newsletter in newsletters:
-        newsletters_response.append({
-            "newsletter_id": newsletter["newsletter_id"],
-            "newsletter_title": newsletter["newsletter_title"],
-            "news": {
-                "resources": {
-                    "uri": "news",
-                    "url": f"/newsletters/{newsletter_id}/news",
-                    "method": "GET"
-                }
-            },
-            "resources": {
-                "uri": f"{newsletter_id}",
-                "url": f"/newsletters/{newsletter_id}",
-                "method": "GET"
-            }
-        })
+        newsletters_response.append(build_newsletter_json(newsletter))
     
     # newsletters_response = list(map(lambda newsletter : {
     #         "newsletter_id": newsletter["newsletter_id"],
@@ -79,7 +82,6 @@ def get_news_from_newsletter(newsletter_id):
     #TODO: includes resources callable in news
     return newsletter["news"]    
 
-# lambda newsletter: newsletter["newsletter_id"] == newsletter_id
 # Option 2
 def build_filter_newsletter(newsletter_id):
     def filter_newsletter(newsletter):
@@ -90,10 +92,9 @@ def build_filter_newsletter(newsletter_id):
 
 @app.get('/newsletters/<int:newsletter_id>')
 def get_newsletters_with_id(newsletter_id):
-    #TODO: returns only newsletter primitive properties (newsletter_id, newsletter_title)
-    #TODO: includes resource to call to get list of news, add if required new endpoint    
-    return next(filter(
+    newsletter = next(filter(
                     build_filter_newsletter(newsletter_id),
                     newsletters
                 ))
+    return build_newsletter_json(newsletter)
     # return list(filter(lambda: newsletter : newsletter["newsletter_id"] == newsletter_id, newsletters))
