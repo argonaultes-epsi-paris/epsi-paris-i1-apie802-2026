@@ -44,13 +44,23 @@ def index():
     
 @app.get('/newsletters')
 def get_newsletters():
-    #TODO: returns only newsletter primitive properties (newsletter_id, newsletter_title)
     newsletters_response = []
     for newsletter in newsletters:
         newsletters_response.append({
             "newsletter_id": newsletter["newsletter_id"],
             "newsletter_title": newsletter["newsletter_title"],
-            "news": "TODO how to get news"
+            "news": {
+                "resources": {
+                    "uri": "news",
+                    "url": f"/newsletters/{newsletter_id}/news",
+                    "method": "GET"
+                }
+            },
+            "resources": {
+                "uri": f"{newsletter_id}",
+                "url": f"/newsletters/{newsletter_id}",
+                "method": "GET"
+            }
         })
     
     # newsletters_response = list(map(lambda newsletter : {
@@ -58,8 +68,6 @@ def get_newsletters():
     #         "newsletter_title": newsletter["newsletter_title"],
     #         "news": "TODO how to get news"
     #     }, newsletters))
-    #TODO: includes resource to call to get list of news, add if required new endpoint
-    #TODO: includes call to get only newsletter
     return newsletters_response
 
 
