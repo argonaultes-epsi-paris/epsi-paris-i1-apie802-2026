@@ -81,6 +81,11 @@ def delete_newsletters():
     newsletters.clear()
     return {}
 
+#TODO: filter on title of newsletters
+#use request.args.getattr
+#returns only newsletter with title (substring)
+#regexp ?
+
 @app.get('/newsletters')
 def get_newsletters():
     newsletters_response = []
