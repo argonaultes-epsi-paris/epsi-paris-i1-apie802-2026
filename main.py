@@ -1,11 +1,8 @@
-import random
-import re
 from math import ceil
 
-import requests
-from flask import Flask, request
+from flask import Flask, request, abort
 
-from models import Newsletters, Newsletter
+from models import News, Newsletter, Newsletters
 
 app = Flask(__name__)
 
@@ -123,19 +120,15 @@ def create_newsletters():
 @app.post('/newsletters/<int:newsletter_id>/news')
 def create_news(newsletter_id):
     title = request.get_json()["title"]
-    post_number = random.randint(0, 100)
-    response = requests.get(f'https://jsonplaceholder.typicode.com/posts/{post_number}')
-    response_json = response.json()
-    content = response_json["body"]
+    newsletter = newsletters.filter_by_id(newsletter_id)
+    if newsletter:
+        news = News(id=newsletter.next_id(), title=title)
+        news.set_default_content()
+        newsletter.write_news(news)
+        return newsletter.to_json()
+    else:
+        abort(404)
 
-    newsletter = next(filter(
-                build_filter_newsletter(newsletter_id),
-                newsletters
-            ))
-    news = {
-        "news_id": len(newsletter["news"]),
-        "news_title": title,
-        "news_content": content
-    }    
-    newsletter["news"].append(news)
-    return newsletter
+@app.errorhandler(404)
+def resource_not_found(error):
+    return {"error": "resource not found"}, 404

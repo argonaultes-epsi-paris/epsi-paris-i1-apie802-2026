@@ -2,7 +2,11 @@
 # Used to save application state
 # __ => dunder => double underscore
 # contains all newsletters
+import random
 import re
+
+import requests
+
 
 class Newsletters:
     
@@ -23,13 +27,14 @@ class Newsletters:
         self.__newsletters.remove(newsletter_to_remove)
         
     def filter_by_id(self, newsletter_id):
-        return list(filter(lambda newsletter : newsletter.id == newsletter_id, self.__newsletters))
+        return next(filter(lambda newsletter : newsletter.id == newsletter_id, self.__newsletters), None)
     
     def filter_by_title(self, title):
         result = []
         for newsletter in self.__newsletters:
             if re.search(title, newsletter["newsletter_title"]):
-                result.append(newsletter)        
+                result.append(newsletter)
+        return result        
         
     def to_json(self):
         return {
@@ -71,15 +76,17 @@ class Newsletter:
             "newsletter_id": self.__id,
             "news": None
         }
-        
-        
+    
+    def next_id(self):
+        return len(self.__news)
+
     def __eq__(self, other):
         return self.__id == other.__id and self.__title == other.__title
 
 # only one news    
 class News:
     
-    def __init__(self, id, title, content):
+    def __init__(self, id, title, content = None):
         self.__id = id
         self.__title = title
         self.__content = content
@@ -90,7 +97,13 @@ class News:
             "news_title": self.__title,
             "news_content": self.__content
         }
-    
+
+    def set_default_content(self):
+        post_number = random.randint(0, 100)
+        response = requests.get(f'https://jsonplaceholder.typicode.com/posts/{post_number}')
+        response_json = response.json()
+        self.__content = response_json["body"]
+   
 # DTO
 # Include resources to transfer to client
 class DTONewsletter:
