@@ -1,15 +1,10 @@
-from flask import Flask, request
-from math import ceil
 import re
+from math import ceil
 
+from flask import Flask, request
 
 app = Flask(__name__)
 
-# list of newsletters to init
-# each newsletter has a title, an id and a list of news
-# at startup, creates 2 newsletters, title template: title + id
-# for each newsletter, creates 3 news
-# news have title, id and content
 newsletters = []
 
 for newsletter_id in range(200):
@@ -55,13 +50,8 @@ def build_newsletter_json(newsletter):
             ]
         }
 
-# expected route: GET /newsletters
-# expected route: GET /newsletters/<int:newsletter_id>
-# expected route: GET /newsletters/<newsletter_id>/news
-
 @app.get('/')
 def index():
-    #TODO: update the list of resources with delete, see https://flask.palletsprojects.com/en/stable/quickstart/#context-locals
     return {
         "resources": [
             {
@@ -129,7 +119,6 @@ def get_news_from_newsletter(newsletter_id):
                     build_filter_newsletter(newsletter_id),
                     newsletters
                 ))
-    #TODO: includes resources callable in news
     return newsletter["news"]    
 
 # Option 2
@@ -142,7 +131,6 @@ def build_filter_newsletter(newsletter_id):
 
 @app.get('/newsletters/<int:newsletter_id>')
 def get_newsletters_with_id(newsletter_id):
-    #TODO: how to delete a newsletter given the id
     newsletter = next(filter(
                     build_filter_newsletter(newsletter_id),
                     newsletters
