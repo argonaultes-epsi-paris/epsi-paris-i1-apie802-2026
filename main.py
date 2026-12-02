@@ -1,10 +1,9 @@
+import random
 import re
 from math import ceil
 
-from flask import Flask, request
 import requests
-import random
-#TODO: add requests module to call external API
+from flask import Flask, request
 
 app = Flask(__name__)
 
@@ -133,10 +132,6 @@ def delete_newsletters_with_id(newsletter_id):
     if newsletter:
         newsletters.remove(newsletter)
     return {}
-
-#TODO: new route to create newsletter (POST with body data in json), see https://flask.palletsprojects.com/en/stable/api/#flask.Request.get_json
-#TODO: new route to create news linked to a newsletter (POST with body data in json)
-#use jsonplaceholder to supply news_content with body of random posts
 
 @app.post('/newsletters')
 def create_newsletters():
