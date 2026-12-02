@@ -150,6 +150,6 @@ def delete_newsletters_with_id(newsletter_id):
         newsletters.remove(newsletter)
     return {}
 
-#TODO: new route to create newsletter (POST with body data in json)
+#TODO: new route to create newsletter (POST with body data in json), see https://flask.palletsprojects.com/en/stable/api/#flask.Request.get_json
 #TODO: new route to create news linked to a newsletter (POST with body data in json)
 #use jsonplaceholder to supply news_content with body of random posts
