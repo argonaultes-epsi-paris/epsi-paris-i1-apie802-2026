@@ -31,5 +31,5 @@ Cette commande déclenche 3 actions
 Démarrer en mode debug l'application Flask
 
 ```bash
-uv run flask --app main run --debug
+uv run flask --app newsapi run --debug
 ```

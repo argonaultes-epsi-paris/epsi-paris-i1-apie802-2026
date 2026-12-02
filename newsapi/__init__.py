@@ -2,7 +2,7 @@ from math import ceil
 
 from flask import Flask, request, abort
 
-from models import News, Newsletter, Newsletters
+from .models import News, Newsletter, Newsletters
 
 app = Flask(__name__)
 
