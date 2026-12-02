@@ -3,28 +3,12 @@ from math import ceil
 
 from flask import Flask, request
 import requests
+import random
 #TODO: add requests module to call external API
 
 app = Flask(__name__)
 
 newsletters = []
-
-for newsletter_id in range(200):
-    newsletter = {
-        "newsletter_id": newsletter_id,
-        "newsletter_title": f"Title {newsletter_id}",
-        "news": []
-    }
-    for news_id in range(10):
-        news = {
-            "news_id": news_id,
-            "news_title": f"News Title {news_id}",
-            "news_content": f"Content of news {news_id}"
-        }
-        newsletter["news"].append(news)
-    newsletters.append(newsletter)
-
-print(newsletters)
 
 def build_newsletter_json(newsletter):
     newsletter_id = newsletter["newsletter_id"]
@@ -153,3 +137,35 @@ def delete_newsletters_with_id(newsletter_id):
 #TODO: new route to create newsletter (POST with body data in json), see https://flask.palletsprojects.com/en/stable/api/#flask.Request.get_json
 #TODO: new route to create news linked to a newsletter (POST with body data in json)
 #use jsonplaceholder to supply news_content with body of random posts
+
+@app.post('/newsletters')
+def create_newsletters():
+    request_body = request.get_json()
+    title = request_body["title"]
+    newsletter = {
+        "newsletter_title": title,
+        "newsletter_id": len(newsletters),
+        "news": []
+    }
+    newsletters.append(newsletter)
+    return newsletter
+
+@app.post('/newsletters/<int:newsletter_id>/news')
+def create_news(newsletter_id):
+    title = request.get_json()["title"]
+    post_number = random.randint(0, 100)
+    response = requests.get(f'https://jsonplaceholder.typicode.com/posts/{post_number}')
+    response_json = response.json()
+    content = response_json["body"]
+
+    newsletter = next(filter(
+                build_filter_newsletter(newsletter_id),
+                newsletters
+            ))
+    news = {
+        "news_id": len(newsletter["news"]),
+        "news_title": title,
+        "news_content": content
+    }    
+    newsletter["news"].append(news)
+    return newsletter
