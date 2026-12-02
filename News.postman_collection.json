@@ -2,12 +2,28 @@
 	"info": {
 		"_postman_id": "93666e5b-a915-4c80-970c-64dfa2392cde",
 		"name": "News",
-		"schema": "https://schema.getpostman.com/json/collection/v2.0.0/collection.json",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
 		"_exporter_id": "33055738"
 	},
 	"item": [
 		{
 			"name": "Create newsletter",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Newsletter ID check\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.newsletter_id).to.gt(0);",
+							"});",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
 			"request": {
 				"method": "POST",
 				"header": [],
@@ -20,12 +36,37 @@
 						}
 					}
 				},
-				"url": "http://localhost:5000/newsletters"
+				"url": {
+					"raw": "http://localhost:5000/newsletters",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5000",
+					"path": [
+						"newsletters"
+					]
+				}
 			},
 			"response": []
 		},
 		{
 			"name": "Create news",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Newsletter ID check\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.newsletter_id).to.gt(0);",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
 			"request": {
 				"method": "POST",
 				"header": [],
@@ -38,7 +79,100 @@
 						}
 					}
 				},
-				"url": "http://localhost:5000/newsletters/${{$randomInt}}/news"
+				"url": {
+					"raw": "http://localhost:5000/newsletters/{{$randomInt}}/news",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5000",
+					"path": [
+						"newsletters",
+						"{{$randomInt}}",
+						"news"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "List all newsletters",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:5000/newsletters",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5000",
+					"path": [
+						"newsletters"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get some page newsletters",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:5000/newsletters?page=1&page_size=5&title=34",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5000",
+					"path": [
+						"newsletters"
+					],
+					"query": [
+						{
+							"key": "page",
+							"value": "1"
+						},
+						{
+							"key": "page_size",
+							"value": "5"
+						},
+						{
+							"key": "title",
+							"value": "34"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get other some pages",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:5000/newsletters?page=10&page_size=10",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5000",
+					"path": [
+						"newsletters"
+					],
+					"query": [
+						{
+							"key": "page",
+							"value": "10"
+						},
+						{
+							"key": "page_size",
+							"value": "10"
+						}
+					]
+				}
 			},
 			"response": []
 		}
