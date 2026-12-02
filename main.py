@@ -1,5 +1,6 @@
 from flask import Flask, request
 from math import ceil
+import re
 
 
 app = Flask(__name__)
@@ -81,19 +82,24 @@ def delete_newsletters():
     newsletters.clear()
     return {}
 
-#TODO: filter on title of newsletters
-#use request.args.getattr
-#returns only newsletter with title (substring)
-#regexp ?
-
 @app.get('/newsletters')
 def get_newsletters():
+    newsletters_filtered = []
+    title_filter = request.args.get('title', None)
+    if title_filter:
+        title_args=f'&title={title_filter}'
+        for newsletter in newsletters:
+            if re.search(title_filter, newsletter["newsletter_title"]):
+                newsletters_filtered.append(newsletter)
+    else:
+        title_args=''
+        newsletters_filtered = newsletters
     newsletters_response = []
     page_requested = int(request.args.get('page', 1))
     newsletters_per_page = int(request.args.get('page_size', 10))
     start_index = (page_requested - 1) * newsletters_per_page
     end_index = start_index + newsletters_per_page
-    for newsletter in newsletters[start_index:end_index]:
+    for newsletter in newsletters_filtered[start_index:end_index]:
         newsletters_response.append(build_newsletter_json(newsletter))
     
     response = {
@@ -101,17 +107,17 @@ def get_newsletters():
             "resources": [
                 {
                     "uri": page_requested,
-                    "url": f"/newsletters?page={page_requested}&page_size={newsletters_per_page}",
+                    "url": f"/newsletters?page={page_requested}&page_size={newsletters_per_page}{title_args}",
                     "method": "GET"
                 }                
             ]
         }
-    max_nb_pages = max(ceil(len(newsletters) / newsletters_per_page), 1)
+    max_nb_pages = max(ceil(len(newsletters_filtered) / newsletters_per_page), 1)
     if page_requested < max_nb_pages:
         response["resources"].append(
                     {
                         "uri": page_requested + 1,
-                        "url": f"/newsletters?page={page_requested + 1}&page_size={newsletters_per_page}",
+                        "url": f"/newsletters?page={page_requested + 1}&page_size={newsletters_per_page}{title_args}",
                         "method": "GET"
                     }
         )
