@@ -14,7 +14,7 @@ class FakeNews:
         return self.__hidden_attr
     
     @hidden_attr.setter
-    def set_hidden_attr(self, value):
+    def hidden_attr(self, value):
         # do some control
         self.__hidden_attr = value
     
@@ -24,6 +24,9 @@ class FakeNews:
     
     def to_json(self):
         return {"title": self.__title}
+    
+    def __eq__(self, other):
+        return self.__hidden_attr == other.__hidden_attr
 
 if __name__ == '__main__':
     item = FakeNews()
@@ -35,3 +38,7 @@ if __name__ == '__main__':
     item.set_param1('hello')
     item._FakeNews__title = 'title'
     print(item.to_json())
+    
+    itemv1 = FakeNews('itemv1')
+    itemv2 = FakeNews('itemv1')
+    print(itemv1 == itemv2)

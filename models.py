@@ -23,7 +23,9 @@ class Newsletters:
         ...
         
     def to_json(self):
-        return {}
+        return {
+            "newsletters": [newsletter.to_json() for newsletter in self.__newsletters]
+        }
 
 # contains all news of one newsletter
 class Newsletter:
@@ -37,7 +39,11 @@ class Newsletter:
         self.__news.append(news)
         
     def to_json(self):
-        return {}
+        return {
+            "newsletter_title": self.__title,
+            "newsletter_id": self.__id,
+            "news": [news.to_json() for news in self.__news]
+        }
 
 # only one news    
 class News:
