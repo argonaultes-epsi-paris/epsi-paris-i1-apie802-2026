@@ -1,4 +1,6 @@
 from flask import Flask, request
+from math import ceil
+
 
 app = Flask(__name__)
 
@@ -79,42 +81,36 @@ def delete_newsletters():
     newsletters.clear()
     return {}
 
-#TODO: Split the list into several (10 items in each) parts and returns by default the first split
-#TODO: Give a way to select the part to return into query parameter
-#TODO: /newsletter?page=10 (cf https://flask.palletsprojects.com/en/stable/quickstart/#the-request-object)
 @app.get('/newsletters')
 def get_newsletters():
     newsletters_response = []
-#    newsletters[start_index:end_index]
     page_requested = int(request.args.get('page', 1))
     newsletters_per_page = int(request.args.get('page_size', 10))
-    start_index = (page_requested - 1) * newsletters_per_page #TODO: depends on page_requested
-    end_index = start_index + newsletters_per_page #TODO: depends on page_requested
+    start_index = (page_requested - 1) * newsletters_per_page
+    end_index = start_index + newsletters_per_page
     for newsletter in newsletters[start_index:end_index]:
         newsletters_response.append(build_newsletter_json(newsletter))
     
-    # newsletters_response = list(map(lambda newsletter : {
-    #         "newsletter_id": newsletter["newsletter_id"],
-    #         "newsletter_title": newsletter["newsletter_title"],
-    #         "news": "TODO how to get news"
-    #     }, newsletters))
-    #TODO: calculates max number of pages
-    #TODO: includes the page size supplied
-    return {
+    response = {
             "newsletters": newsletters_response,
             "resources": [
                 {
                     "uri": page_requested,
                     "url": f"/newsletters?page={page_requested}&page_size={newsletters_per_page}",
                     "method": "GET"
-                },
-                {
-                    "uri": page_requested + 1,
-                    "url": f"/newsletters?page={page_requested + 1}&page_size={newsletters_per_page}",
-                    "method": "GET"
                 }                
             ]
         }
+    max_nb_pages = max(ceil(len(newsletters) / newsletters_per_page), 1)
+    if page_requested < max_nb_pages:
+        response["resources"].append(
+                    {
+                        "uri": page_requested + 1,
+                        "url": f"/newsletters?page={page_requested + 1}&page_size={newsletters_per_page}",
+                        "method": "GET"
+                    }
+        )
+    return response
 
 @app.get('/newsletters/<int:newsletter_id>/news')
 def get_news_from_newsletter(newsletter_id):
