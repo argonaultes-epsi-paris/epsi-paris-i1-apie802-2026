@@ -1,0 +1,46 @@
+{
+	"info": {
+		"_postman_id": "93666e5b-a915-4c80-970c-64dfa2392cde",
+		"name": "News",
+		"schema": "https://schema.getpostman.com/json/collection/v2.0.0/collection.json",
+		"_exporter_id": "33055738"
+	},
+	"item": [
+		{
+			"name": "Create newsletter",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"title\": \"{{$randomCatchPhrase}}\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": "http://localhost:5000/newsletters"
+			},
+			"response": []
+		},
+		{
+			"name": "Create news",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"title\": \"{{$randomCatchPhrase}}\"\n\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": "http://localhost:5000/newsletters/${{$randomInt}}/news"
+			},
+			"response": []
+		}
+	]
+}
