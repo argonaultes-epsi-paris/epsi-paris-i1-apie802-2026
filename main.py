@@ -5,9 +5,11 @@ from math import ceil
 import requests
 from flask import Flask, request
 
+from models import Newsletters
+
 app = Flask(__name__)
 
-newsletters = []
+newsletters = Newsletters()
 
 def build_newsletter_json(newsletter):
     newsletter_id = newsletter["newsletter_id"]
@@ -54,7 +56,7 @@ def index():
     
 @app.delete('/newsletters')
 def delete_newsletters():
-    newsletters.clear()
+    newsletters.delete_all()
     return {}
 
 @app.get('/newsletters')
@@ -137,6 +139,7 @@ def delete_newsletters_with_id(newsletter_id):
 def create_newsletters():
     request_body = request.get_json()
     title = request_body["title"]
+    ...
     newsletter = {
         "newsletter_title": title,
         "newsletter_id": len(newsletters),

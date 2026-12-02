@@ -3,15 +3,56 @@
 # __ => dunder => double underscore
 # contains all newsletters
 class Newsletters:
-    ...
+    
+    def __init__(self):
+        self.__newsletters = []
+        
+    def add(self, newsletter : Newsletter) -> str:
+        self.__newsletters.append(newsletter)
+    
+    def delete_all(self):
+        self.__newsletters.clear()
+    
+    def get_all(self):
+        ...
+        
+    def delete(self, newsletter):
+        ...
+        
+    def filter(self, newsletter_id):
+        ...
+        
+    def to_json(self):
+        return {}
 
 # contains all news of one newsletter
 class Newsletter:
-    ...
+    
+    def __init__(self, id, title):
+        self.__id = id
+        self.__title = title
+        self.__news = []
+        
+    def write_news(self, news : News):
+        self.__news.append(news)
+        
+    def to_json(self):
+        return {}
 
 # only one news    
 class News:
-    ...
+    
+    def __init__(self, id, title, content):
+        self.__id = id
+        self.__title = title
+        self.__content = content
+    
+    def to_json(self):
+        return {
+            "news_id": self.__id,
+            "news_title": self.__title,
+            "news_content": self.__content
+        }
     
 # DTO
 # Include resources to transfer to client
