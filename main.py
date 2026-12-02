@@ -5,25 +5,23 @@ from math import ceil
 import requests
 from flask import Flask, request
 
-from models import Newsletters
+from models import Newsletters, Newsletter
 
 app = Flask(__name__)
 
 newsletters = Newsletters()
 
-def build_newsletter_json(newsletter):
-    newsletter_id = newsletter["newsletter_id"]
-    return {
-            "newsletter_id": newsletter_id,
-            "newsletter_title": newsletter["newsletter_title"],
-            "news": {
+def build_newsletter_json(newsletter : Newsletter):
+    newsletter_json = newsletter.to_json_simple()
+    newsletter_id = newsletter.id
+    newsletter_json["news"] = {
                 "resources": {
                     "uri": "news",
                     "url": f"/newsletters/{newsletter_id}/news",
                     "method": "GET"
                 }
-            },
-            "resources": [
+            }
+    newsletter_json["resources"] = [
                 {
                     "uri": f"{newsletter_id}",
                     "url": f"/newsletters/{newsletter_id}",
@@ -35,7 +33,7 @@ def build_newsletter_json(newsletter):
                     "method": "DELETE"
                 }
             ]
-        }
+    return newsletter_json
 
 @app.get('/')
 def index():
@@ -65,12 +63,10 @@ def get_newsletters():
     title_filter = request.args.get('title', None)
     if title_filter:
         title_args=f'&title={title_filter}'
-        for newsletter in newsletters:
-            if re.search(title_filter, newsletter["newsletter_title"]):
-                newsletters_filtered.append(newsletter)
+        newsletters_filtered = newsletters.filter_by_title(title_filter)
     else:
         title_args=''
-        newsletters_filtered = newsletters
+        newsletters_filtered = newsletters.get_all()
     newsletters_response = []
     page_requested = int(request.args.get('page', 1))
     newsletters_per_page = int(request.args.get('page_size', 10))
@@ -102,51 +98,27 @@ def get_newsletters():
 
 @app.get('/newsletters/<int:newsletter_id>/news')
 def get_news_from_newsletter(newsletter_id):
-    newsletter = next(filter(
-                    build_filter_newsletter(newsletter_id),
-                    newsletters
-                ))
-    return newsletter["news"]    
-
-# Option 2
-def build_filter_newsletter(newsletter_id):
-    def filter_newsletter(newsletter):
-        return newsletter["newsletter_id"] == newsletter_id
-    return filter_newsletter
-
-# Option 3 with for and if
+    newsletter = newsletters.filter_by_id(newsletter_id)
+    return newsletter.to_json()["news"]  
 
 @app.get('/newsletters/<int:newsletter_id>')
 def get_newsletters_with_id(newsletter_id):
-    newsletter = next(filter(
-                    build_filter_newsletter(newsletter_id),
-                    newsletters
-                ))
+    newsletter = newsletters.filter_by_id(newsletter_id)
     return build_newsletter_json(newsletter)
-    # return list(filter(lambda: newsletter : newsletter["newsletter_id"] == newsletter_id, newsletters))
+
 
 @app.delete('/newsletters/<int:newsletter_id>')
 def delete_newsletters_with_id(newsletter_id):
-    newsletter = next(filter(
-                build_filter_newsletter(newsletter_id),
-                newsletters
-                ), None)
-    if newsletter:
-        newsletters.remove(newsletter)
+    newsletters.delete(newsletter_id)
     return {}
 
 @app.post('/newsletters')
 def create_newsletters():
     request_body = request.get_json()
     title = request_body["title"]
-    ...
-    newsletter = {
-        "newsletter_title": title,
-        "newsletter_id": len(newsletters),
-        "news": []
-    }
-    newsletters.append(newsletter)
-    return newsletter
+    newsletter = Newsletter(id=newsletters.next_id(), title=title)
+    newsletters.add(newsletter)
+    return newsletter.to_json_simple()
 
 @app.post('/newsletters/<int:newsletter_id>/news')
 def create_news(newsletter_id):
